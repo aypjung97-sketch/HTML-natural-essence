@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NATURAL ESSENCE — Sistema de Gestión y Pedidos</title>
+  <style>
+    :root {
+      --navy: #411b4a;
+      --navy-hover: #662763;
+      --slate: #8f4799;
+      --slate-light: #88648b;
+      --bg-page: #000000;
+      --surface: #ffffff;
+      --border: #CBD5E1;
+      --forest: #ffffff;
+      --forest-hover: #421635;
+      --danger: #ffffff;
+      --danger-bg: #FEE2E2;
+      --success: #8d05b6b0;
+      --success-bg: #DCFCE7;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--slate);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ENCABEZADO */
+    header {
+      background-color: var(--navy);
+      color: #ffffff;
+      padding: 1.25rem 2rem;
+      border-bottom: 4px solid var(--forest);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.5px;
+    }
+
+    header small {
+      color: #ffffff;
+      font-size: 0.85rem;
+    }
+
+    .session-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .role-badge {
+      background-color: var(--forest);
+      color: #000000;
+      padding: 0.35rem 0.85rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-logout {
+      background-color: transparent;
+      color: #FFFFFF;
+      border: 1px solid #94A3B8;
+      padding: 0.35rem 0.85rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+
+    .btn-logout:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* PANTALLA DE LOGIN */
+    .login-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--navy);
+      border-radius: 6px;
+      padding: 2.2rem;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 4px 12px rgba(27, 42, 74, 0.08);
+    }
+
+    .login-card h2 {
+      margin-top: 0;
+      color: var(--navy);
+      font-size: 1.3rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .login-card p {
+      font-size: 0.9rem;
+      color: var(--slate-light);
+      margin-bottom: 1.5rem;
+    }
+
+    .role-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .role-option {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background-color: #F8FAFC;
+      transition: all 0.2s;
+    }
+
+    .role-option.selected {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .demo-credentials {
+      background-color: #F8FAFC;
+      border: 1px dashed var(--border);
+      padding: 0.8rem;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      margin-top: 1.2rem;
+      line-height: 1.5;
+    }
+
+    /* NAVEGACIÓN Y CONTENEDOR PRINCIPAL */
+    .app-container {
+      display: none;
+      flex: 1;
+    }
+
+    nav {
+      background-color: #E2E8F0;
+      padding: 0.75rem 2rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--navy);
+      padding: 0.6rem 1.1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      display: none;
+    }
+
+    .card.active {
+      display: block;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      color: var(--navy);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+      font-size: 1.25rem;
+    }
+
+    .precondiciones {
+      background-color: #F8FAFC;
+      border-left: 4px solid var(--navy);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .precondiciones.cliente-style {
+      border-left-color: var(--forest);
+    }
+
+    /* FORMULARIOS */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      font-size: 0.88rem;
+      color: var(--slate);
+    }
+
+    .req::after {
+      content: " *";
+      color: var(--danger);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      color: var(--slate);
+      background-color: #FFFFFF;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 2px rgba(27, 42, 74, 0.12);
+    }
+
+    input[readonly] {
+      background-color: #F1F5F9;
+      color: var(--slate-light);
+      cursor: not-allowed;
+    }
+
+    .actions {
+      margin-top: 1.6rem;
+      display: flex;
+      gap: 0.8rem;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    button.primary {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    button.primary:hover {
+      background-color: var(--navy-hover);
+    }
+
+    button.forest {
+      background-color: var(--forest);
+      color: #FFFFFF;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    button.forest:hover {
+      background-color: var(--forest-hover);
+    }
+
+    button.secondary {
+      background-color: #FFFFFF;
+      color: var(--slate);
+      border: 1px solid var(--border);
+      padding: 0.7rem 1.2rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .msg {
+      margin-top: 1rem;
+      padding: 0.8rem 1rem;
+      border-radius: 4px;
+      display: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .msg.ok {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #86EFAC;
+    }
+
+    .msg.err {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #FCA5A5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 720px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      header, nav {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO GENERAL -->
+  <header>
+    <div>
+      <h1>NATURAL ESSENCE</h1>
+      <small>Sistema de Información — Gestión Artesanal y Pedidos</small>
+    </div>
+    <div id="sessionBar" class="session-controls hidden">
+      <span id="badgeRol" class="role-badge"></span>
+      <button type="button" class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <!-- VISTA 1: INICIO DE SESIÓN Y SELECCIÓN DE ROL (HU-00) -->
+  <section id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <h2>Control de Acceso al Sistema</h2>
+      <p>Selecciona tu perfil de usuario e ingresa tus credenciales para acceder a los formularios autorizados.</p>
+
+      <form onsubmit="iniciarSesion(event)">
+        <label class="req">Perfil de Acceso</label>
+        <div class="role-selector">
+          <div id="optCliente" class="role-option selected" onclick="seleccionarRol('CLIENTE')">
+            Cliente
+          </div>
+          <div id="optAdmin" class="role-option" onclick="seleccionarRol('ADMIN')">
+            Administrador
+          </div>
+        </div>
+        <input type="hidden" id="rolSeleccionado" value="CLIENTE">
+
+        <div class="form-group">
+          <label class="req" for="loginCorreo">Correo Electrónico</label>
+          <input type="email" id="loginCorreo" maxlength="100" value="camila@correo.com" required>
+        </div>
+
+        <div class="form-group">
+          <label class="req" for="loginClave">Contraseña</label>
+          <input type="password" id="loginClave" maxlength="255" value="cliente2026" required>
+        </div>
+
+        <button type="submit" class="primary" style="width: 100%; margin-top: 0.5rem;">
+          Ingresar al Formulario
+        </button>
+
+        <div id="loginMsg" class="msg"></div>
+      </form>
+
+      <div class="demo-credentials">
+        <strong>Credenciales de prueba:</strong><br>
+        • <strong>Cliente:</strong> camila@correo.com | Clave: <code>cliente2026</code><br>
+        • <strong>Administrador:</strong> admin@naturalessence.com | Clave: <code>admin2026</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA 2: APLICACIÓN SEGÚN ROL -->
+  <div id="appView" class="app-container">
+    <!-- BARRA DE PESTAÑAS DINÁMICA -->
+    <nav id="navTabs"></nav>
+
+    <main>
+      <!-- ========================================================= -->
+      <!-- MÓDULOS EXCLUSIVOS DEL ADMINISTRADOR (ADMIN)              -->
+      <!-- ========================================================= -->
+
+      <!-- ADMIN 1: CATEGORÍAS -->
+      <section id="panel-categorias" class="card">
+        <h2>Gestión de Categorías de Jabones</h2>
+        <div class="precondiciones">
+          <strong>Precondiciones de Registro:</strong> El identificador de categoría es autoincremental. El nombre de la línea es obligatorio para clasificar el catálogo artesanal según tipo de piel o aroma.
+        </div>
+        <form onsubmit="procesarFormulario(event, 'msg-cat', 'Categoría guardada exitosamente en el catálogo.')">
+          <div class="grid">
+            <div>
+              <label>Identificador de Categoría (Automático)</label>
+              <input type="text" value="#Auto-Asignado" readonly>
+            </div>
+            <div>
+              <label class="req">Nombre de la Línea</label>
+              <input type="text" maxlength="50" placeholder="Ej. Línea Hidratante" required>
+            </div>
+            <div class="full">
+              <label>Descripción de Beneficios (Opcional)</label>
+              <textarea rows="3" maxlength="200" placeholder="Detalle de los beneficios de la categoría..."></textarea>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="reset" class="secondary">Limpiar</button>
+            <button type="submit" class="primary">Guardar Categoría</button>
+          </div>
+          <div id="msg-cat" class="msg"></div>
+        </form>
+      </section>
+
+      <!-- ADMIN 2: PRODUCTOS E INVENTARIO -->
+      <section id="panel-productos" class="card">
+        <h2>Catálogo de Jabones e Inventario</h2>
+        <div class="precondiciones">
+          <strong>Precondiciones de Registro:</strong> Debe existir previamente una categoría registrada. El inventario disponible no admite valores negativos; si las existencias llegan a 0, el estado cambia automáticamente a <strong>AGOTADO</strong>.
+        </div>
+        <form onsubmit="procesarFormulario(event, 'msg-prod', 'Producto parametrizado y actualizado en inventario.')">
+          <div class="grid">
+            <div>
+              <label>Identificador del Producto (Automático)</label>
+              <input type="text" value="#Auto-Asignado" readonly>
+            </div>
+            <div>
+              <label class="req">Categoría Asociada</label>
+              <select required>
+                <option value="">Seleccione una categoría...</option>
+                <option value="1">1 - Línea Hidratante</option>
+                <option value="2">2 - Línea Exfoliante</option>
+                <option value="3">3 - Línea Relajante</option>
+              </select>
+            </div>
+            <div>
+              <label class="req">Código SKU de Inventario</label>
+              <input type="text" maxlength="20" placeholder="Ej. NE-AVM-100" required>
+            </div>
+            <div>
+              <label class="req">Nombre Comercial del Jabón</label>
+              <input type="text" maxlength="80" placeholder="Ej. Jabón Artesanal de Avena y Miel" required>
+            </div>
+            <div class="full">
+              <label class="req">Ingredientes Naturales Principales</label>
+              <input type="text" maxlength="255" placeholder="Ej. Glicerina vegetal, avena en hojuelas, miel pura" required>
+            </div>
+            <div>
+              <label class="req">Peso Neto (gramos)</label>
+              <input type="number" min="1" max="99999" placeholder="100" required>
+            </div>
+            <div>
+              <label class="req">Precio Unitario de Venta (COP)</label>
+              <input type="number" step="0.01" min="0" placeholder="14500.00" required>
+            </div>
+            <div>
+              <label class="req">Stock Actual (Existencias >= 0)</label>
+              <input type="number" id="stockActual" min="0" value="35" oninput="verificarStock()" required>
+            </div>
+            <div>
+              <label class="req">Disponibilidad en Tienda</label>
+              <select id="estadoProducto" required>
+                <option value="ACTIVO">ACTIVO</option>
+                <option value="AGOTADO">AGOTADO</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="reset" class="secondary">Limpiar</button>
+            <button type="submit" class="primary">Guardar Producto</button>
+          </div>
+          <div id="msg-prod" class="msg"></div>
+        </form>
+      </section>
+
+      <!-- ADMIN 3: CONTROL LOGÍSTICO DE PEDIDOS -->
+      <section id="panel-admin-pedidos" class="card">
+        <h2>Control Logístico de Pedidos</h2>
+        <div class="precondiciones">
+          <strong>Precondiciones de Gestión:</strong> Solo se gestionan órdenes confirmadas previamente por un cliente registrado. El administrador actualiza el estado logístico del envío.
+        </div>
+        <form onsubmit="procesarFormulario(event, 'msg-aped', 'Estado de entrega actualizado correctamente.')">
+          <div class="grid">
+            <div>
+              <label class="req">Número de Pedido</label>
+              <input type="number" value="5001" required>
+            </div>
+            <div>
+              <label>Cliente Asociado</label>
+              <input type="text" value="1 - Camila Torres (camila@correo.com)" readonly>
+            </div>
+            <div>
+              <label>Fecha y Hora de Confirmación</label>
+              <input type="text" value="2026-11-10 10:15:00" readonly>
+            </div>
+            <div>
+              <label class="req">Estado Logístico de Entrega</label>
+              <select required>
+                <option value="PENDIENTE">PENDIENTE</option>
+                <option value="EN CAMINO" selected>EN CAMINO</option>
+                <option value="ENTREGADO">ENTREGADO</option>
+              </select>
+            </div>
+            <div>
+              <label class="req">Dirección Destino de Entrega</label>
+              <input type="text" maxlength="150" value="Cra 86 # 52-10, Bogotá" required>
+            </div>
+            <div>
+              <label>Total Facturado (COP)</label>
+              <input type="text" value="$ 43.500,00" readonly>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary">Actualizar Estado Logístico</button>
+          </div>
+          <div id="msg-aped" class="msg"></div>
+        </form>
+      </section>
+
+      <!-- ADMIN 4: PROVEEDORES -->
+      <section id="panel-proveedores" class="card">
+        <h2>Gestión de Proveedores de Materia Prima</h2>
+        <div class="precondiciones">
+          <strong>Precondiciones de Registro:</strong> Módulo exclusivo administrativo para registrar proveedores de aceites esenciales, bases de glicerina y empaques ecológicos.
+        </div>
+        <form onsubmit="procesarFormulario(event, 'msg-prov', 'Proveedor registrado en la base de datos.')">
+          <div class="grid">
+            <div>
+              <label>Identificador de Proveedor (Automático)</label>
+              <input type="text" value="#Auto-Asignado" readonly>
+            </div>
+            <div>
+              <label class="req">NIT (Identificación Tributaria)</label>
+              <input type="text" maxlength="20" placeholder="Ej. 900456123-8" required>
+            </div>
+            <div>
+              <label class="req">Razón Social o Empresa</label>
+              <input type="text" maxlength="100" placeholder="Ej. Insumos Botánicos de Colombia S.A.S." required>
+            </div>
+            <div>
+              <label class="req">Teléfono Comercial</label>
+              <input type="tel" maxlength="15" placeholder="Ej. 3129876543" required>
+            </div>
+            <div class="full">
+              <label class="req">Insumo Principal Suministrado</label>
+              <input type="text" maxlength="100" placeholder="Ej. Aceites esenciales, glicerina vegetal y empaques kraft" required>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="reset" class="secondary">Limpiar</button>
+            <button type="submit" class="primary">Registrar Proveedor</button>
+          </div>
+          <div id="msg-prov" class="msg"></div>
+        </form>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- MÓDULOS EXCLUSIVOS DEL CLIENTE (CLIENTE)                  -->
+      <!-- ========================================================= -->
+
+      <!-- CLIENTE 1: PERFIL Y DATOS DE USUARIO -->
+      <section id="panel-cliente-perfil" class="card">
+        <h2>Mis Datos de Usuario (Cliente)</h2>
+        <div class="precondiciones cliente-style">
+          <strong>Condiciones de Cuenta:</strong> El correo electrónico es único para el inicio de sesión y el perfil de acceso permanece asignado como <strong>CLIENTE</strong>. La dirección física es opcional en el perfil, pero obligatoria al confirmar envíos.
+        </div>
+        <form onsubmit="procesarFormulario(event, 'msg-cperf', 'Datos personales actualizados correctamente.')">
+          <div class="grid">
+            <div>
+              <label>ID de Usuario</label>
+              <input type="text" value="1" readonly>
+            </div>
+            <div>
+              <label class="req">Documento (CC, CE o NIT)</label>
+              <input type="text" maxlength="20" value="1023456789" required>
+            </div>
+            <div>
+              <label class="req">Nombres Completos</label>
+              <input type="text" maxlength="60" value="Camila" required>
+            </div>
+            <div>
+              <label class="req">Apellidos Completos</label>
+              <input type="text" maxlength="60" value="Torres" required>
+            </div>
+            <div>
+              <label class="req">Correo Electrónico Único</label>
+              <input type="email" maxlength="100" value="camila@correo.com" required>
+            </div>
+            <div>
+              <label class="req">Teléfono o WhatsApp</label>
+              <input type="tel" maxlength="15" value="3104567890" required>
+            </div>
+            <div class="full">
+              <label>Dirección Física Principal (Opcional)</label>
+              <input type="text" maxlength="150" value="Cra 86 # 52-10, Bogotá">
+            </div>
+            <div>
+              <label>Perfil de Acceso</label>
+              <input type="text" value="CLIENTE" readonly>
+            </div>
+            <div>
+              <label>Fecha de Registro</label>
+              <input type="text" value="2026-10-15 14:30:00" readonly>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="forest">Actualizar Mis Datos</button>
+          </div>
+          <div id="msg-cperf" class="msg"></div>
+        </form>
+      </section>
+
+      <!-- CLIENTE 2: REALIZAR PEDIDO Y DETALLE -->
+      <section id="panel-cliente-pedido" class="card">
+        <h2>Solicitar Nuevo Pedido</h2>
+        <div class="precondiciones cliente-style">
+          <strong>Condiciones de Compra:</strong> Solo puedes seleccionar productos activos con existencias disponibles. La cantidad mínima por jabón es de 1 unidad y el pedido se registra inicialmente en estado <strong>PENDIENTE</strong>.
+        </div>
+        <form onsubmit="procesarFormulario(event, 'msg-cped', 'Pedido confirmado exitosamente. Estado inicial: PENDIENTE.')">
+          <div class="grid">
+            <div>
+              <label>Orden de Compra</label>
+              <input type="text" value="#Auto-Generada" readonly>
+            </div>
+            <div>
+              <label>Estado Inicial del Envío</label>
+              <input type="text" value="PENDIENTE" readonly>
+            </div>
+            <div class="full">
+              <label class="req">Producto Artesanal Disponible</label>
+              <select id="clienteProducto" onchange="actualizarCalculoCliente()" required>
+                <option value="14500">Jabón Artesanal de Avena y Miel (100g) — $14.500 COP</option>
+                <option value="16000">Jabón Exfoliante de Café y Cacao (100g) — $16.000 COP</option>
+                <option value="15500">Jabón Relajante de Lavanda y Manzanilla (100g) — $15.500 COP</option>
+              </select>
+            </div>
+            <div>
+              <label class="req">Cantidad de Unidades (Mínimo 1)</label>
+              <input type="number" id="clienteCantidad" min="1" value="3" oninput="actualizarCalculoCliente()" required>
+            </div>
+            <div>
+              <label>Precio Unitario Aplicado (COP)</label>
+              <input type="number" id="clientePrecio" value="14500.00" readonly>
+            </div>
+            <div>
+              <label>Subtotal / Total del Pedido (COP)</label>
+              <input type="number" id="clienteTotal" value="43500.00" readonly>
+            </div>
+            <div>
+              <label>Fecha del Pedido</label>
+              <input type="text" id="clienteFechaPedido" readonly>
+            </div>
+            <div class="full">
+              <label class="req">Dirección Destino de Entrega</label>
+              <input type="text" maxlength="150" value="Cra 86 # 52-10, Bogotá" required>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="reset" class="secondary" onclick="setTimeout(actualizarCalculoCliente, 10)">Restablecer</button>
+            <button type="submit" class="forest">Confirmar Pedido</button>
+          </div>
+          <div id="msg-cped" class="msg"></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Base simulada de credenciales autorizadas por rol
+    const CREDENCIALES = {
+      CLIENTE: {
+        correo: 'camila@correo.com',
+        clave: 'cliente2026',
+        etiqueta: 'Perfil Activo: CLIENTE (Camila Torres)',
+        tabs: [
+          { id: 'panel-cliente-perfil', titulo: '1. Mis Datos de Registro' },
+          { id: 'panel-cliente-pedido', titulo: '2. Realizar Pedido' }
+        ]
+      },
+      ADMIN: {
+        correo: 'admin@naturalessence.com',
+        clave: 'admin2026',
+        etiqueta: 'Perfil Activo: ADMINISTRADOR / DUEÑO',
+        tabs: [
+          { id: 'panel-categorias', titulo: '1. Categorías' },
+          { id: 'panel-productos', titulo: '2. Productos e Inventario' },
+          { id: 'panel-admin-pedidos', titulo: '3. Control de Pedidos' },
+          { id: 'panel-proveedores', titulo: '4. Proveedores' }
+        ]
+      }
+    };
+
+    // Inicializar fecha actual en el formulario de pedido del cliente
+    document.getElementById('clienteFechaPedido').value = new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+    // Alternar selección visual de rol en el login
+    function seleccionarRol(rol) {
+      document.getElementById('rolSeleccionado').value = rol;
+      document.getElementById('optCliente').classList.toggle('selected', rol === 'CLIENTE');
+      document.getElementById('optAdmin').classList.toggle('selected', rol === 'ADMIN');
+
+      // Autocompletar correo/clave de demostración según rol elegido
+      document.getElementById('loginCorreo').value = CREDENCIALES[rol].correo;
+      document.getElementById('loginClave').value = CREDENCIALES[rol].clave;
+      document.getElementById('loginMsg').className = 'msg';
+    }
+
+    // Validar acceso e inicializar interfaz según el rol
+    function iniciarSesion(event) {
+      event.preventDefault();
+      const rol = document.getElementById('rolSeleccionado').value;
+      const correo = document.getElementById('loginCorreo').value.trim().toLowerCase();
+      const clave = document.getElementById('loginClave').value;
+      const msgBox = document.getElementById('loginMsg');
+
+      const config = CREDENCIALES[rol];
+
+      if (correo === config.correo && clave === config.clave) {
+        msgBox.className = 'msg';
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').style.display = 'block';
+        document.getElementById('sessionBar').classList.remove('hidden');
+        document.getElementById('badgeRol').textContent = config.etiqueta;
+
+        construirNavegacion(config.tabs);
+      } else {
+        msgBox.textContent = 'Credenciales incorrectas para el perfil ' + rol + '. Verifica tu correo y contraseña.';
+        msgBox.className = 'msg err';
+      }
+    }
+
+    // Construir pestañas permitidas únicamente para el rol autenticado
+    function construirNavegacion(tabs) {
+      const nav = document.getElementById('navTabs');
+      nav.innerHTML = '';
+
+      document.querySelectorAll('.card').forEach(card => card.classList.remove('active'));
+
+      tabs.forEach((tab, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tab-btn' + (index === 0 ? ' active' : '');
+        btn.textContent = tab.titulo;
+        btn.onclick = () => cambiarPestana(tab.id, btn);
+        nav.appendChild(btn);
+
+        if (index === 0) {
+          document.getElementById(tab.id).classList.add('active');
+        }
+      });
+    }
+
+    function cambiarPestana(panelId, botonActivo) {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(panelId).classList.add('active');
+      botonActivo.classList.add('active');
+    }
+
+    function cerrarSesion() {
+      document.getElementById('appView').style.display = 'none';
+      document.getElementById('sessionBar').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.querySelectorAll('.msg').forEach(m => m.className = 'msg');
+    }
+
+    // Regla de negocio: sincronizar estado ACTIVO/AGOTADO con stock_actual
+    function verificarStock() {
+      const stock = parseInt(document.getElementById('stockActual').value, 10);
+      const estado = document.getElementById('estadoProducto');
+      if (stock === 0) {
+        estado.value = 'AGOTADO';
+      } else if (stock > 0) {
+        estado.value = 'ACTIVO';
+      }
+    }
+
+    // Cálculo automático de subtotal y total en el pedido del cliente
+    function actualizarCalculoCliente() {
+      const precio = parseFloat(document.getElementById('clienteProducto').value) || 0;
+      const cantidad = parseInt(document.getElementById('clienteCantidad').value, 10) || 0;
+      document.getElementById('clientePrecio').value = precio.toFixed(2);
+      document.getElementById('clienteTotal').value = (precio * cantidad).toFixed(2);
+    }
+
+    function procesarFormulario(event, msgId, mensajeExito) {
+      event.preventDefault();
+      const box = document.getElementById(msgId);
+      box.textContent = mensajeExito;
+      box.className = 'msg ok';
+    }
+  </script>
+</body>
+</html>
